@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+{% if hasAnchors == undefined %}{% set hasAnchors = true %}{% endif %}
+{% if hasBanner == undefined %}{% set hasBanner = true %}{% endif %}
+{% if hasThemeSelector == undefined %}{% set hasThemeSelector = true %}{% endif %}
+{% if hasSiteDialog == undefined %}{% set hasSiteDialog = true %}{% endif %}
+{% if hasGeneratedTitle == undefined %}{% set hasGeneratedTitle = true %}{% endif %}
+<html lang="en" data-fa-kit-code="38c11e3f20" data-version="{{ package.version }}" class="wa-cloak" {% if
+  hasAnchors == false %} data-no-anchor{% endif %}>
+<head>
+  {% include 'head.njk' %}
+  <meta name="theme-color" content="#f36944">
+
+  <script type="module" src="/assets/scripts/code-examples.js"></script>
+  <script type="module" src="/assets/scripts/scroll.js"></script>
+  <script type="module" src="/assets/scripts/turbo.js"></script>
+  <script type="module" src="/assets/scripts/search.js"></script>
+  <script type="module" src="/assets/scripts/search-list.js"></script>
+  <script type="module" src="/assets/scripts/outline.js"></script>
+  <script type="module" src="/assets/scripts/color-scheme.js"></script>
+  <script type="module" src="/assets/scripts/theme.js"></script>
+  <script type="module" src="/assets/scripts/install-tabs.js"></script>
+
+  {% block head %}
+  <link rel="stylesheet" href="/assets/styles/docs.css" />
+  {% endblock %}
+
+  <script type="module">
+    // Set the initial color scheme before the page renders to prevent flashing
+    const value = localStorage.getItem('color-scheme') || 'auto';
+    const isDark = value === 'dark' || (value === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.classList.toggle('wa-dark', isDark);
+
+    // Detect platform for keyboard shortcut hints
+    document.documentElement.classList.toggle('is-mac', /Mac|iPhone|iPad/.test(navigator.platform));
+  </script>
+</head>
+<body
+  class="layout-{{ layout | stripExtension }} page-{{ pageClass or page.fileSlug or 'home' }}{{ ' page-wide' if wide }}">
+
+  {% set defaultWaPageAttributes = defaultWaPageAttributes or { view: 'desktop', 'disable-navigation-toggle': true,
+  'mobile-breakpoint': 1180, 'disable-sticky': 'banner' } %}
+  {% set waPageAttributes = waPageAttributes or {} %}
+  {% set mergedWaPageAttributes = defaultWaPageAttributes | merge(waPageAttributes) %}
+  <wa-page {% for key, value in mergedWaPageAttributes %} {% if value != null and value != false %} {{ key
+    }}="{{ value }}" {% endif %} {% endfor %}>
+    {# wa-page-based Skip to Content #}
+    {% block pageSkipToContent %}{% endblock %}
+
+    {# wa-page-based Banner #}
+    {% block pageBanner %}
+    {% if hasBanner %}
+    {#- BA Kickstarter Banner -#}
+    {% include "slot-banner-ba-kickstarter.njk" ignore missing %}
+    {% endif %}
+    {% endblock %}
+
+    {# wa-page-based Header #}
+    {% block pageHeader %}
+    <header slot="header">
+      {% include 'nav-products.njk' %}
+    </header>
+    {% endblock %}
+
+    {# wa-page-based Subheader #}
+    {% block pageSubheader %}
+    {% include "slot-subheader.njk" %}
+    {% endblock %}
+
+    {# wa-page-based Navigation Header #}
+    {% block pageNavigationHeader %}
+    {% if hasSidebar %}
+    {% include "slot-navigation-header.njk" %}
+    {% endif %}
+    {% endblock %}
+
+    {# wa-page-based Navigation #}
+    {% block pageNavigation %}
+    {% if hasSidebar %}
+    {% include "slot-navigation.njk" %}
+    {% endif %}
+    {% endblock %}
+
+    {# wa-page-based Navigation Footer #}
+    {% block pageNavigationFooter %}{% endblock %}
+
+    {# wa-page-based Main Header #}
+    {% block pageMainHeader %}{% endblock %}
+
+    {# wa-page-based Main Content (default).
+     # Pages opt out of the default sizing/spacing by setting
+     # `hasFlushMain: true` in their front matter — <main> then
+     # renders without .content-container so the page can handle
+     # its own layout (used by full-bleed marketing pages, etc.). #}
+    <main id="content"{% if not hasFlushMain %} class="content-container"{% endif %}>
+      {# Expandable outline #}
+      {% if hasOutline %}
+      <nav id="outline-expandable">
+        <details class="outline-links">
+          <summary>On this page</summary>
+        </details>
+      </nav>
+      {% endif %}
+
+      {# Flashes #}
+      {% block flashes %}
+      <div id="flashes">{% server "flashes" %}</div>
+      {% endblock %}
+
+      {% block header %}
+      {% if hasBreadcrumbs %}
+      {% set breadcrumbParentUrl = page.url | replace('/' + page.fileSlug + '/', '/') %}
+      {% set breadcrumbParentTitle = breadcrumbParentUrl %}
+      {% for item in collections.all %}
+        {% if item.url == breadcrumbParentUrl %}{% set breadcrumbParentTitle = item.data.title %}{% endif %}
+      {% endfor %}
+      <wa-breadcrumb class="page-breadcrumbs">
+        <wa-icon slot="separator" name="angle-right" variant="regular"></wa-icon>
+        <wa-breadcrumb-item href="{{ breadcrumbParentUrl }}">{{ breadcrumbParentTitle }}</wa-breadcrumb-item>
+        <wa-breadcrumb-item>{{ title }}</wa-breadcrumb-item>
+      </wa-breadcrumb>
+      {% endif %}
+      {% if hasGeneratedTitle %}
+      <h1 class="title">{{ title }}</h1>
+      {% endif %}
+      {% endblock %}
+
+      {% block beforeContent %}{% endblock %}
+
+      {% block content %}
+      {{ content | safe }}
+      {% endblock %}
+
+      {% block afterContent %}{% endblock %}
+    </main>
+
+    {# wa-page-based Main Footer #}
+    {% block pageMainFooter %}{% endblock %}
+
+    {# wa-page-based Aside #}
+    {% block pageAside %}
+    {# Outline #}
+    {% if hasOutline %}
+    {% include "slot-aside-outline.njk" %}
+    {% endif %}
+    {% endblock %}
+
+    {# wa-page-based Footer #}
+    {% block pageFooter %}{% endblock %}
+
+    {% include 'search.njk' %}
+
+    {#- Site-Wide Dialog -#}
+    {% if hasSiteDialog %}
+    {#- BA Kickstarter Dialog -#}
+    {% include "dialog-ba-kickstarter.njk" ignore missing %}
+    {% endif %}
+
+    {#- Cookie Consent Dialog -#}
+    {% include "cookie-consent.njk" ignore missing %}
+  </wa-page>
+
+</body>
+</html>

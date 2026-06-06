@@ -1,0 +1,63 @@
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="{{ description }}">
+{% if noindex %}<meta name="robots" content="noindex">{% endif %}
+
+<title>{{ pageTitle }}</title>
+
+{# Skip OG tags for noindex pages to prevent social sharing #}
+{% if not noindex %}
+  <meta property="og:type" content="{{ ogType }}" />
+  <meta property="og:url" content="{{ ogUrl }}" />
+  <meta property="og:title" content="{{ ogTitle }}" />
+  <meta property="og:description" content="{{ ogDescription }}" />
+  <meta property="og:image" content="{{ ogImage }}" />
+  <meta property="og:site_name" content="{{ siteMetadata.name }}" />
+{% endif %}
+
+{# Dark mode #}
+<script>
+	let colorScheme = localStorage.colorScheme;
+	let isDark = localStorage.colorScheme === "dark";
+	if (!colorScheme || colorScheme === "auto") {
+		isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+	}
+	document.documentElement.classList.toggle('wa-dark', isDark);
+</script>
+
+<link rel="manifest" href="/manifest.json" />
+<link rel="icon" href="/assets/images/app-icons/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/images/app-icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/images/app-icons/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<script type="module" src="/dist/webawesome.loader.js"></script>
+
+<link id="theme-stylesheet" rel="stylesheet" href="/dist/styles/themes/default.css" render="blocking" fetchpriority="high" />
+
+<link rel="stylesheet" href="/dist/styles/webawesome.css" />
+
+<script type="module">
+  document.addEventListener('wa-discovery-complete', loadLayout)
+  function loadLayout () {
+    const proComponents = [
+      "combobox",
+    ]
+
+    const kitCode = "f4ea8aaaeb9d4f12"
+
+    // This is really hacky and only for running the free repo locally. Its not perfect, but its better than nothing.
+    // This will break singletons, and cause things to load twice
+    proComponents.forEach((tagName) => {
+      if (!customElements.get("wa-" + tagName)) {
+        import(`https://ka-p.webawesome.com/kit/${kitCode}/webawesome@{{ package.version }}/components/${tagName}/${tagName}.js`)
+          .catch((e) => {
+            // known errors with dual registration. This is only a thing in the free repo.
+          })
+      }
+    })
+  }
+</script>
+
+{# Used by Web Awesome App to inject other assets into the head. #}
+{% server "head" %}
